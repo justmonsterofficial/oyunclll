@@ -1,38 +1,302 @@
-name: meshy-fetch
+name: meshy-hepsi
 on:
   push:
-    paths: ['.github/workflows/meshy-fetch.yml']
+    paths: ['.github/workflows/meshy-hepsi.yml']
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: meshy-hepsi
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
-      - name: Modelleri indir
+      - name: Tum Meshy uretimlerini indir
+        env:
+          MESHY_API_KEY: ${{ secrets.MESHY_API_KEY }}
+          FORMATLAR: glb          # ornek: "glb fbx"
         run: |
-          mkdir -p models
-          : > models/hatalar.txt
-          get() { curl -fsSL -o "models/$1.glb" "$2" || { rm -f "models/$1.glb"; echo "$1 indirilemedi" >> models/hatalar.txt; }; }
-          B=https://assets.meshy.ai/artifacts
-          K=Key-Pair-Id=K1VGYTHIYLM9UM
-          T='Meshy_AI_model_20261213_image-to-3d-texture.glb?Expires=1798416000&Signature='
-          get cavalry "$B/40/40236707b6c6377f35bc2f395912d21cbf3b8c0fda7d7e11e6b10658d7a3efe7/01a2701e-fb8f-70fb-9ec4-d0740333c94d/Meshy_AI_Stylized_3D_game_unit_armored_medieval_20261212_texture.glb?Expires=1798416000&Signature=gRr-eULVuyYniMAxItEzQCDdMmeCBacLwsIAIbpxTe25jC47DCMy7OSmBnZO~QmW7kL297omjf0MWWgZFvo3cyEf9uKUVKJcOBEMiKbinDzipm9uazZeh~XhLV9F8k5HbmudrqTrwabAxg7g-WAI9LAqp-taqB17RfD-F0ZWngruBlf7VyF-VdFJ4ZXXssKEWBoNNKs2hDk2f~G9hDi3gLEOrby9FOWNwQBG58RRSRnDf~MUieI8K4hHDTLslHhqjmVLhZspAv0M3TELsOx0otF~~ffiIW6ArP9-MTYCYiYGfRCTPlpDHcq3f~OBlft5ijaVizjTv2IV9Re9LQLGRA__&$K"
-          get cannon "$B/ae/ae0cc5453eaa75847154c2b1289b84398255d77401a94852ad781e23194d2c75/01a27024-26de-731a-beb9-1507a434ffc4/${T}i2Xpn-MfM6g5RGfQfcsF~gveEdYtDlRQ0hIBGn0hN6-2j6AcK2wShYUNNFKzjPeEYqZGWXfMsb37oNcKOhYGT-qgkZLf1r58OZSpZWgBXfNCuIVRppY7mFgd0ngzdqU14G0xle-dggg2iVEwFx2AJQTWoN2VFkg20hXqy0uXcUAQamjpx1NLItzM3P2olZakplhOWYip-kVnFwL8yEWDbCtWq3xYUQRcPosSDaNlaDbR42toIQLpx~cv-jjjES6XheNWLryZ1wZE35DK3ELA1BUWT1XD3g3IrPFptuWtsf7FAEopLSRrUjLIY4y7y8SSQ387PAJXBNiO48SIJJf~-A__&$K"
-          get trebuchet "$B/02/0284f22490f9651cc0806278671f7d04ca4ee230d4c4fbc52e921af4df0a8c2f/01a27024-5e8d-7233-88e9-06c715326c79/${T}FVPI6i-uBUb3ipx0Z~C4P64QGJazx3TfCgPVQhRAxx1QrZ62TTQRD7LCTm~avbc7q9IfFoOkNmuYb~bq~fD1904wS9lAQQUf2zwXPe0h5qwleK133LEQFJrRa1GWSqybFHFAY8BLQBJOy80wRSxxYrS~IX0VuwQ-i3JtXyRLxbtX4mWyWMXtqKrvVr122edloJAEmB3qZHl6k9jsxHebqKYYDBbCCdaEWmJiL~VO2tbh1XQ1y3dYCLCk5dqGMrtltgWI8CcU0zLXM1Q6bMAXXx9hTP9EbunDMDNjpaNCVlV2P4gFvdfv---hM9R8gVs4k0w4afUpx2KtMtXvSZwbNw__&$K"
-          get ram "$B/92/928fa52155700373cb792a113e8da81f6f593f41894ce3a5d3741d15ed47d67a/01a27024-9232-7028-b818-abe5cc134703/${T}OHJJ8rYUbPV6KgStwMTQ30Lr~ltIMcsNgll~IM31Fc6~cLrgOUQ8CQ3BcZHe-7zSrfLuECGPjqkj3QgjVDXbSGxYdfLiceOxKQhHbIssm9y32eYlN6gKZm7A6sefTh0I4dVznzObeFG9RjIYlAJa1CsyJq1I8-4Lxaz9JjCdDuMTIZUIlwD3OfVWSdND13yRxXvt4-sbayKCquoMrN1jWgI83uv2q-E1tNU0IwMNPY39owbwNOfTbcaz~mnVNW-VapJecQaxQukmj2rxp12~rql8LRapbi~~7opciYYzxQTWJVOkhQJ394RxkTKAhbxewJx-RSRLVzKxI8LPD~Ay4A__&$K"
-          get archery "$B/ce/cec5118e763ac2b852a2c86cc9c094a2e6da6d6fcd00f83d9309d481b1467f52/01a27024-f296-7794-9391-328ecb9af3a6/${T}R3hSDuCUbQpWCwPRK7Dx9Rfkfu-mQVXGvaPH0a1zHgqMhMoMhDAMNJgx8-JLBoPxXXqMOBlQS3pzNqcfJn~NB3PopxsphyZGRQ7p4h8eHCp691ULMxA8uDZgrUk5ax3cxLIdMPU7DIG9Qj4pQ2Y0XbHzLPSdhJ6uST9D9FZx~Zle1H6FUZPwsASUV0kttBYtRafMeWNv8h0Xcy8u33w~oBmDCFqUUPJEjhYY60Of1Ym9tX4HLCX26Sj9S-Pq2UDl9jlD7GesQlnOgUcacF8-B6BpDnQh8ts5G6wSrLF134LXakzRH-5XOMyZoFpMMJYcWVG8GIMMNBFlMq6SXxPMxw__&$K"
-          get market "$B/a2/a2c35a754e7ea804462ed92eda9e69138cfd166ad77c517178400ad0bdbc0efd/01a27025-ec0c-75bc-92a4-03ab33a8bc27/${T}p-~s8mq9yWsOeSvCzSrxW-185uKDFFdwOGTjv27hGcVgc4xDry3zus4UtYC5~~rX~nw-merx6L42VRqgI-rQbh5HXeU-8SuRffWMIWYlLYHAKGlV2jWNcK~pEnhWJ1yXEtgtUBaGGSXBEhNMbekYwF1Ujaat~l4xacW3DaVzynaVJ86fu3CpeRew5jCd~i8IMMm8QpfhDHIvf0ojXp9jZuEDrZahOsJRZRBPE~K7rGhTG1YHDVOFyInLonCcNQ6vRVW6NWe8HffFj1WLYaYI-za~tjaTmdW6WaYbo-BNzbic2iSoF4qq24JUC4fc8wrkIyZhafwwLoqGKx5oBVyCnw__&$K"
-          get hospital "$B/50/502e1646cb3ad10ed280b55fd363df858156e4783258cf72a6a56f18a6a70682/01a2b31d-056a-77e0-98f9-def7049494a3/${T}F0Y2lDdarUd114-NMqmC32jQZB0GYU-Y0TxrBHkBBexotRXbjAhhbTLNbw8gNnnDVwgspSTax8SHBbadvYgjxO4ApsKdeRfPHCS2djIWU2siUnJMQ165f1khsJiCxZcD44ed19~AxCyWHu6Gfaaz2W-fAwNzom3V1xA3iSiqPM5aW9-AuBzTlDbM~khEUDNArdwF8y93660ODmzn0o6lyYwGWc2KSNhGKdYyOlGVI0kQv31lgDuD5S5bG1S5v45D4q-dbkpUCAF8WbMbKujXZYvq4FChXwsRzrwGdNbd-ZcIu5RH6~7MlM57sbgtRbzkTE-F0zdLIIn~6Wmi79dmLA__&$K"
-          get castle_china "$B/49/49719ecacb4ac89ab9a639a0f97c8d65ce353d16532ff25aba2febdddfcc9339/01a2b31d-0db2-7707-8f82-605c21f4acd6/${T}bteSxGumjDh4xf-gUGZNIDJKa7AEkajvpRVw2bUosnuV4vavYCf9gpl-nrfAJOSaK6hgYJ8qBrV3ZYbPj5M7Xo1MKpwhdIm2YwRZll1lvDyCu~wKTKY96q~5CXAdkoQqKrMfhK4nshGo--PPLeenapjttYzvcdzemG04EP~IhEO9lAkBlIqewhHMnuNwXVVgpuA3~hTzZdkWmUKWlXAoiFh9bqegM0VIP7g4fDtsc5~282WCjrWW~nNHWnL6hgPCzyLW7s9GtNmKUKfmYSwmGhHMie5hQYUqSz3jUolZKWLHrx17cgqkNwCbRnnalrRrQLq1C9iADNR9Qe7zCjmUHg__&$K"
-          get castle_japan "$B/e4/e431476ed3f186f6284b5a457daee926256bf8b1188272eaaa5b4aac2a2d109e/01a2b31d-1685-7646-978b-771722e5ad4a/${T}H08CAcDdWSP2ycipDZiA72d7TPN4rA4LmJgXpT2tSOgxyYJ9rZEna2VKftuO9Si~Z72p~PaV9nwLjTiTjPCdHKrC5miTsqCjmgZG11wSwws~6SP-LD51MhffLJ97No~9GM~jYmkB2mqFn6gxEt1jw7bxyiYqUS6ZKBNGFXXR7ACHY~cxHfXCIsc92j761nfUTbzOJlnzJPlmVCG1TYawR781EplYvcwp4eUN048EVWPqbDsJOMaqbSxVxTzSeA2me4HUY9aLHs7a2VxSEdUpR6CuEfuatk4~iqjofkLl6dC9nCSROQsVCbOHR1tjNIQVfWe-vLgpRqinLeJciggJUQ__&$K"
-          get wood "$B/69/69e1cb6ccee3b04fab2d2f5b9de5beacf6d65757d7d46c947af605c79f3138d0/01a27025-3735-7102-bdd2-0896a9774532/${T}LZPmoBDj39NB50gwHUmu8YcigWwPui6rnk57ZKA5Yc7np4cxNlnCGh22fjGsss~Lw0F8VtPmgs6YK2mkjYfAgNxPdZvxaKT9YM1aKW~wPzff0pYMawb6OsavIEyuSpNISOHWpfaZgXnpBhPfpGbbP5D6avhdSC2hF0mW1hSENyY7KyqJ7ygojNA38jb-n3QNB-3bcqIX71d~l6Z~S4Ih9A~Lcmj1tLa9ZrxTU3iJL0--4sNmV6OfSuKxoHTtWKyHTdE7xMyiAxVSYc2m2Bfm2gqdkyoEqe-56rnrTo1wdoP7MN7ZNHn09Mc3YEnpKFpoHk3ZmDR4OD9fA3CW7aCIFA__&$K"
-          get stone "$B/7b/7b28c72b6c871018c2441ae791df7be4694ae9bc60716d729a3270b5327348db/01a27025-64e9-73c9-88f9-ac1909e6b896/${T}YaJaLKtxi2QzS~bRXEyE2o0-DgQkn7CIBF69vWEjAxy9UJomMbER6GjI66Uq3OmuZH4EK5J5w658Cs8aw8pq~Bj3dUc1P6R76LJNXHwABWGDrczHNN6MzzQp-Oztbxy9RS0CYp68wWLDEb3b-sLxp6NvjQB1CdgHAsUq9Y~WfOJEqRU5-QQOjywFkpL86Q32JzriI0GJ5uWlpWZcZx0Iiz8~Y9a4amaSr7gBYMUxHOUyckUB~kGLIP2fV8mpw~lOOKON8XXgHx~XZCk6~NFAJiSxB46-rlHxluwWNCrpk0q2mjp8K9wqtdM-z6pTu26SaW0nW0Sq~PxBPN0~qn9roA__&$K"
-          get gold "$B/f8/f8a376c0372a595a23982977142437c068b9e7768eb31a75917904637b6714ef/01a27025-b921-7290-b8cc-e20ab9be49b2/${T}jsaYoEHJDrfqBGIAvQkVW0gETp0B0NQAN4fIcVO~-UKpJEx7KpJ7bJYDkx5SkwSRRP~fPku0sC9pqN~u~NdYpL~Degvgs4OPGZUUGuSRZcUjojx52NcwAV8nMtzIyFlY0N~6UXB7WG7a3icD2XGKaKgHvuV1ug6LqnaMzeATVzH-apgWQaAdANBCQukqdaa4lwhS8SXisGw7XQ3Pwxgb9xRvB7iTIxh9Fv3jzbEFfXfhnCeSjtxSV-OAMD49fN-~DhYu1AYUQiLPHPkxOOsgqXhHd~VtpK8V0ROrTu0vvE8KWUBflIgcBMxkx-fwFEUAO58IkTx6dp2KXDm9XgRcPQ__&$K"
-          get iron "$B/a5/a52e67d483a8e7f831352850bf8eb60f863d2d0073830356722965b235bf3d4b/01a2b31d-3a6b-7146-a81a-5e14dc38526f/${T}aBVuTHTI2ZTyyc2YlXJIIu15lvqcfhDSmcGokN2R-FJWVEA-yCz0AIlmDeFqeS9LFh6I8UQ5OyOL7foWJnlXZWXof1OXauaxu~nCWFDOqw3fIX346U9ULixmLzr3FiEvw1hNTzPe8q52T476BlCQ5i4KrqJUo~Li11bblUpqrFDLskjFqol-QQfL6pxCJXhefHAw7BWe0Q1V0ZVSTjZznSBa3ZuALxBmo6WyRPR6PRcfORSFozs-9QvUZAnM73Vwszbl1P3i5yMJXiFDCIkYAvoNlTGcrRQcTXI9Zi5x6d55oDe-sJYkP5Aq3JFjIuWqqkhqOcCYySQIIN2McIwFAA__&$K"
-          git config user.name meshy-fetch
-          git config user.email actions@users.noreply.github.com
-          git add models
-          git commit -m "Modeller parti 2"
-          git push
+          cat > "$RUNNER_TEMP/meshy.py" <<'PY'
+          import glob, hashlib, json, os, re, subprocess, sys, time, urllib.request
+
+          MCP = os.environ.get("MESHY_MCP", "https://mcp.meshy.ai/mcp")
+          KEY = os.environ.get("MESHY_API_KEY", "").strip()
+          FORMATS = os.environ.get("FORMATLAR", "glb").split()
+          OUT = "models"
+          DONE = OUT + "/indirilenler.txt"
+          LIMIT = 99 * 1024 * 1024      # GitHub 100 MB ustunu kabul etmez
+          BATCH = 400 * 1024 * 1024     # bu kadar birikince commit + push
+          UA = "meshy-hepsi/1.0"
+
+          # Depodaki dosyalar: indirme adresindeki kimlik -> dosya adi
+          OLD = {
+              "01a2701f-797e-765c-9e96-a70aa75b5eb8": "ottoman_castle",
+              "01a2b22c-6a0f-75f3-8a03-31683914b372": "barracks",
+              "01a27024-c0e5-725c-b336-8effd2c6bde0": "farm",
+              "01a272ea-b29d-73dd-a54e-a84667cd5096": "soldier_run",
+              "01a2b22c-85e2-734f-92c2-9992a7383718": "soldier_attack",
+              "01a272f4-fdf3-7739-bf40-fad26dbcb9c3": "barbarian_run",
+              "01a2701e-fb8f-70fb-9ec4-d0740333c94d": "cavalry",
+              "01a27024-26de-731a-beb9-1507a434ffc4": "cannon",
+              "01a27024-5e8d-7233-88e9-06c715326c79": "trebuchet",
+              "01a27024-9232-7028-b818-abe5cc134703": "ram",
+              "01a27024-f296-7794-9391-328ecb9af3a6": "archery",
+              "01a27025-ec0c-75bc-92a4-03ab33a8bc27": "market",
+              "01a2b31d-056a-77e0-98f9-def7049494a3": "hospital",
+              "01a2b31d-0db2-7707-8f82-605c21f4acd6": "castle_china",
+              "01a2b31d-1685-7646-978b-771722e5ad4a": "castle_japan",
+              "01a27025-3735-7102-bdd2-0896a9774532": "wood",
+              "01a27025-64e9-73c9-88f9-ac1909e6b896": "stone",
+              "01a27025-b921-7290-b8cc-e20ab9be49b2": "gold",
+              "01a2b31d-3a6b-7146-a81a-5e14dc38526f": "iron",
+          }
+
+          # Meshy gorev kimligi -> depodaki isim duzeni
+          NAMES = {
+              "01a26c40-fcdc-73b8-a989-2a25e86c1a34": "cavalry",
+              "01a27014-4806-77a7-8113-c0cde946d6e3": "cannon",
+              "01a27014-5e31-738c-81c8-0657cdd6cb11": "trebuchet",
+              "01a27014-71a9-7757-a65b-a486db1e7476": "ram",
+              "01a26eab-f7a8-7415-b600-e9e1297987c8": "barracks",
+              "01a27014-86b8-7316-9b75-b949515b35d1": "archery",
+              "01a27014-9be5-7544-858c-a57b1d720795": "farm",
+              "01a2701a-8c56-778f-bdce-01ede9d2dcde": "market",
+              "01a2701a-a3d8-762f-9a01-ea235314ff08": "hospital",
+              "01a27012-5ee0-7378-9425-98b9a3fd71e5": "castle_china",
+              "01a27012-747a-7389-b28b-f6ecb6c94295": "castle_japan",
+              "01a27019-fe89-70e9-ace1-46f98411134b": "wood",
+              "01a27019-f036-75df-a6ec-3d5576a26207": "stone",
+              "01a2701a-1115-737c-b9bc-695a7b6b3b62": "gold",
+              "01a2701a-77aa-77c5-889d-c1234541fe49": "iron",
+              "01a272ea-a9ae-748d-8535-f35cfc2c12ef": "cmd_ottoman",
+              "01a272ea-b29d-73dd-a54e-a84667cd5096": "inf_ottoman",
+              "01a272f3-ebd9-7159-932e-f98467ea660e": "cmd_mongol",
+              "01a272f3-f597-7036-b02a-bafb30b548ba": "cmd_roman",
+              "01a27690-87fd-7749-acb8-1df7e3131f22": "cmd_china",
+              "01a272f4-09eb-7224-8fc3-b5538c505711": "cmd_japan",
+              "01a272f4-1f22-7237-bc98-8ac31b7b774d": "cmd_viking",
+              "01a272f4-2a21-715f-9bf1-c4af97cc894b": "cmd_persia",
+              "01a272f4-33c1-7372-9e66-5f287ef1f15c": "cmd_egypt",
+              "01a272f4-4039-73ba-9ddc-e29b6c00a466": "cmd_byzantium",
+              "01a272f4-49f8-74bb-821c-417730b2787f": "cmd_korea",
+              "01a272f4-545e-7181-9408-86262d1d793f": "cmd_rus",
+              "01a272f4-5fea-775a-9105-9cc6befa3e62": "inf_china",
+              "01a272f4-69f5-7386-bf33-a28549047a55": "inf_archer",
+              "01a272f4-74e1-7074-a91e-2214f98fe724": "inf_spear",
+              "01a272f4-87d8-7326-b900-d73f9c6bdcd6": "inf_sword",
+              "01a272f4-e13a-7566-a2ab-2a0eb04aa6b9": "inf_shield",
+              "01a272f4-fdf3-7739-bf40-fad26dbcb9c3": "barbarian",
+              "01a272f5-0787-7625-834a-ae69a1022247": "golem",
+              "01a272f5-6afb-7082-8536-f63e3425e34b": "anim_walkback",
+              "01a272f5-71d0-7782-8fae-93a872d6bdb6": "anim_slash",
+              "01a272f5-7815-7743-b45e-2f64b733e380": "anim_combo2",
+              "01a274d6-5182-718b-af12-2ad281addabc": "anim_combo3",
+              "01a2768f-9afa-7752-be92-645ee3a7f53a": "anim_archery",
+              "01a2768f-a0eb-7641-ae7c-4f30cc4f4379": "anim_death",
+              "01a2768f-a6fd-7747-8468-5d556d6384b5": "anim_misc",
+              "01a272eb-3063-7523-beae-cb094dd5dc4b": "anim_idle_attack",
+          }
+
+          # Depoda zaten olanlar: (gorev, tur) -> dosya
+          HAVE = {(i, "glb"): n for i, n in NAMES.items() if os.path.exists(f"models/{n}.glb")}
+          HAVE[("01a272ea-b29d-73dd-a54e-a84667cd5096", "running:glb")] = "soldier_run"
+          HAVE[("01a272f4-fdf3-7739-bf40-fad26dbcb9c3", "running:glb")] = "barbarian_run"
+
+          if not KEY:
+              sys.exit("MESHY_API_KEY secret'i tanimli degil.")
+
+          session, seq = None, 0
+
+          def rpc(method, params=None, notify=False):
+              global session, seq
+              body = {"jsonrpc": "2.0", "method": method, "params": params or {}}
+              if not notify:
+                  seq += 1
+                  body["id"] = seq
+              headers = {"Authorization": "Bearer " + KEY, "Content-Type": "application/json",
+                         "Accept": "application/json, text/event-stream", "User-Agent": UA}
+              if session:
+                  headers["Mcp-Session-Id"] = session
+              req = urllib.request.Request(MCP, json.dumps(body).encode(), headers)
+              with urllib.request.urlopen(req, timeout=120) as r:
+                  session = r.headers.get("Mcp-Session-Id") or session
+                  text = r.read().decode()
+                  sse = "text/event-stream" in r.headers.get("Content-Type", "")
+              if notify:
+                  return None
+              msgs = [l[5:].strip() for l in text.splitlines() if l.startswith("data:")] if sse else [text]
+              for m in msgs:
+                  d = json.loads(m) if m else {}
+                  if d.get("id") == body["id"]:
+                      if "error" in d:
+                          raise RuntimeError(d["error"])
+                      return d["result"]
+              raise RuntimeError("Sunucudan yanit yok")
+
+          def tool(name, args):
+              for attempt in range(4):
+                  try:
+                      res = rpc("tools/call", {"name": name, "arguments": args})
+                      text = "\n".join(c.get("text", "") for c in res.get("content", []))
+                      if res.get("isError"):
+                          raise RuntimeError(text[:300])
+                      if res.get("structuredContent"):
+                          return res["structuredContent"]
+                      try:
+                          return json.loads(text)
+                      except ValueError:
+                          return {"_text": text}
+                  except Exception:
+                      if attempt == 3:
+                          raise
+                      time.sleep(5 * 2 ** attempt)
+
+          def find(obj, key):
+              if isinstance(obj, dict):
+                  if isinstance(obj.get(key), str):
+                      return obj[key]
+                  obj = list(obj.values())
+              if isinstance(obj, list):
+                  for v in obj:
+                      r = find(v, key)
+                      if r:
+                          return r
+
+          def listing(kind):
+              page, got = 1, 0
+              while True:
+                  d = tool("list_tasks", {"kind": kind, "page": page, "page_size": 100})
+                  if "tasks" not in d:
+                      sys.exit("Beklenmeyen liste yaniti: " + str(d)[:300])
+                  yield from d["tasks"]
+                  got += len(d["tasks"])
+                  if not d["tasks"] or got >= d.get("total", 0):
+                      print(f"{kind}: {got} kayit")
+                      return
+                  page += 1
+
+          def git(*a):
+              subprocess.run(["git", *a], check=True)
+
+          pending, errors = 0, []
+
+          def commit():
+              global pending
+              with open(OUT + "/hatalar.txt", "w") as f:
+                  f.write("".join(e + "\n" for e in errors))
+              git("add", OUT)
+              if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode:
+                  git("commit", "-qm", "Meshy modelleri")
+                  git("pull", "-q", "--rebase")
+                  git("push", "-q")
+              pending = 0
+
+          def sha(p):
+              with open(p, "rb") as f:
+                  return hashlib.file_digest(f, "sha256").hexdigest()
+
+          def mark(key, note):
+              with open(DONE, "a") as f:
+                  f.write(key + "\n")
+              done.add(key)
+              print(note, flush=True)
+
+          def save(key, path, get_url):
+              """get_url() -> (url, uzanti). Daha once indirildiyse atlar."""
+              global pending
+              if key in done:
+                  return
+              tid, variant = key.split(":", 1)
+              have = HAVE.get((tid, variant))
+              if have and os.path.exists(f"models/{have}.glb"):
+                  return mark(key, f"zaten var: models/{have}.glb")
+              tmp = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "indirme.tmp")
+              try:
+                  url, ext = get_url()
+                  old = [n for i, n in OLD.items() if i in url]
+                  if ext == "glb" and old and os.path.exists(f"models/{old[0]}.glb"):
+                      return mark(key, f"zaten var: models/{old[0]}.glb")
+                  subprocess.run(["curl", "-fsSL", "--retry", "3", "-A", UA, "-o", tmp, url], check=True)
+                  size = os.path.getsize(tmp)
+                  if size > LIMIT:
+                      errors.append(f"{key}: {size // 1048576} MB, GitHub siniri ustunde")
+                      return
+                  if sha(tmp) in existing:
+                      return mark(key, "zaten var (ayni icerik)")
+                  final = f"{path}.{ext}"
+                  if os.path.exists(final):      # var olan dosyanin ustune yazma
+                      final = f"{path}_{tid[-12:]}.{ext}"
+                  os.makedirs(os.path.dirname(final), exist_ok=True)
+                  subprocess.run(["mv", tmp, final], check=True)
+                  mark(key, "OK " + final)
+                  pending += size
+              except Exception as e:
+                  # imzali adresi loga yazma
+                  msg = re.sub(r"https?://\S+", "<url>", str(e))[:200]
+                  if isinstance(e, subprocess.CalledProcessError):
+                      msg = f"curl hata kodu {e.returncode}"
+                  errors.append(f"{key}: {msg}")
+                  print("HATA", key, msg)
+              if pending >= BATCH:
+                  commit()
+
+          def model_url(task_id, fmt, anim=None):
+              def get():
+                  args = {"task_id": task_id, "format": fmt}
+                  if anim:
+                      args["animation"] = anim
+                  d = tool("download_model", args)
+                  url = find(d, "url") or find(d, "download_url")
+                  if not url:
+                      m = re.search(r"https://[^\s\"'<>)]+", d.get("_text", ""))
+                      url = m.group(0) if m else None
+                  if not url:
+                      raise RuntimeError("indirme adresi donmedi")
+                  name = find(d, "file_name") or ""
+                  return url, (name.rsplit(".", 1)[1] if "." in name else fmt)
+              return get
+
+          def slug(t):
+              s = re.sub(r"[^a-z0-9]+", "-", (t.get("prompt") or "").lower())
+              s = re.sub(r"^(stylized-3d-game-|full-body-character-render-)", "", s)
+              return (s[:50].strip("-") or t.get("task_type", "model")) + "_" + t["task_id"][-12:]
+
+          os.makedirs(OUT, exist_ok=True)
+          done = set(open(DONE).read().split()) if os.path.exists(DONE) else set()
+          existing = {sha(p) for p in glob.glob("models/*.glb")}
+          git("config", "user.name", "meshy-fetch")
+          git("config", "user.email", "actions@users.noreply.github.com")
+          rpc("initialize", {"protocolVersion": "2025-03-26", "capabilities": {},
+                             "clientInfo": {"name": "meshy-hepsi", "version": "1.0"}})
+          rpc("notifications/initialized", notify=True)
+
+          # 2B gorseller
+          for t in listing("images"):
+              for i, url in enumerate(t.get("image_urls") or []):
+                  ext = url.split("?")[0].rsplit(".", 1)[-1].lower()
+                  ext = ext if ext in ("png", "jpg", "jpeg", "webp") else "png"
+                  save(f"{t['task_id']}:img{i}", f"{OUT}/2d/{slug(t)}_{i}", lambda: (url, ext))
+
+          # 3B modeller, rig ve animasyonlar
+          for t in listing("models"):
+              if t.get("status") != "SUCCEEDED":
+                  continue
+              tid, kind = t["task_id"], t.get("task_type", "")
+              base = f"{OUT}/{NAMES.get(tid) or slug(t)}"
+              formats = t.get("formats") or []
+              if not formats:
+                  errors.append(f"{tid}: indirilebilir format listelenmedi")
+              wanted = [f for f in FORMATS if f in formats] or formats[:1]
+              for fmt in wanted:
+                  save(f"{tid}:{fmt}", base, model_url(tid, fmt))
+                  if kind == "rigging":
+                      for anim in ("walking", "running"):
+                          if fmt in ("glb", "fbx"):
+                              save(f"{tid}:{anim}:{fmt}", base + {"walking": "_walk", "running": "_run"}[anim], model_url(tid, fmt, anim))
+
+          commit()
+          print(f"Bitti. Hata sayisi: {len(errors)}")
+          PY
+          python3 "$RUNNER_TEMP/meshy.py"
