@@ -10,71 +10,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npm i -g @gltf-transform/cli@4.1.1
       - name: Modelleri indir
-        env:
-          KEY: ${{ secrets.MESHY_API_KEY }}
         run: |
-          cat > get.py <<'PY'
-          import json,os,subprocess,urllib.request as u
-          T={"text":"v2/text-to-3d","img":"v1/image-to-3d","rig":"v1/rigging","anim":"v1/animations"}
-          L="""text cavalry 01a26c40-fcdc-73b8-a989-2a25e86c1a34
-          img cannon 01a27014-4806-77a7-8113-c0cde946d6e3
-          img trebuchet 01a27014-5e31-738c-81c8-0657cdd6cb11
-          img ram 01a27014-71a9-7757-a65b-a486db1e7476
-          text barracks 01a26eab-f7a8-7415-b600-e9e1297987c8
-          img archery 01a27014-86b8-7316-9b75-b949515b35d1
-          img farm 01a27014-9be5-7544-858c-a57b1d720795
-          img market 01a2701a-8c56-778f-bdce-01ede9d2dcde
-          img hospital 01a2701a-a3d8-762f-9a01-ea235314ff08
-          img castle_china 01a27012-5ee0-7378-9425-98b9a3fd71e5
-          img castle_japan 01a27012-747a-7389-b28b-f6ecb6c94295
-          img wood 01a27019-fe89-70e9-ace1-46f98411134b
-          img stone 01a27019-f036-75df-a6ec-3d5576a26207
-          img gold 01a2701a-1115-737c-b9bc-695a7b6b3b62
-          img iron 01a2701a-77aa-77c5-889d-c1234541fe49
-          rig cmd_ottoman 01a272ea-a9ae-748d-8535-f35cfc2c12ef
-          rig inf_ottoman 01a272ea-b29d-73dd-a54e-a84667cd5096
-          rig cmd_mongol 01a272f3-ebd9-7159-932e-f98467ea660e
-          rig cmd_roman 01a272f3-f597-7036-b02a-bafb30b548ba
-          rig cmd_china 01a27690-87fd-7749-acb8-1df7e3131f22
-          rig cmd_japan 01a272f4-09eb-7224-8fc3-b5538c505711
-          rig cmd_viking 01a272f4-1f22-7237-bc98-8ac31b7b774d
-          rig cmd_persia 01a272f4-2a21-715f-9bf1-c4af97cc894b
-          rig cmd_egypt 01a272f4-33c1-7372-9e66-5f287ef1f15c
-          rig cmd_byzantium 01a272f4-4039-73ba-9ddc-e29b6c00a466
-          rig cmd_korea 01a272f4-49f8-74bb-821c-417730b2787f
-          rig cmd_rus 01a272f4-545e-7181-9408-86262d1d793f
-          rig inf_china 01a272f4-5fea-775a-9105-9cc6befa3e62
-          rig inf_archer 01a272f4-69f5-7386-bf33-a28549047a55
-          rig inf_spear 01a272f4-74e1-7074-a91e-2214f98fe724
-          rig inf_sword 01a272f4-87d8-7326-b900-d73f9c6bdcd6
-          rig inf_shield 01a272f4-e13a-7566-a2ab-2a0eb04aa6b9
-          rig barbarian 01a272f4-fdf3-7739-bf40-fad26dbcb9c3
-          rig golem 01a272f5-0787-7625-834a-ae69a1022247
-          anim walkback 01a272f5-6afb-7082-8536-f63e3425e34b
-          anim slash 01a272f5-71d0-7782-8fae-93a872d6bdb6
-          anim combo2 01a272f5-7815-7743-b45e-2f64b733e380
-          anim combo3 01a274d6-5182-718b-af12-2ad281addabc
-          anim archery 01a2768f-9afa-7752-be92-645ee3a7f53a
-          anim death 01a2768f-a0eb-7641-ae7c-4f30cc4f4379
-          anim misc 01a2768f-a6fd-7747-8468-5d556d6384b5
-          anim idle_attack 01a272eb-3063-7523-beae-cb094dd5dc4b"""
-          os.makedirs("models",exist_ok=True); bad=[]
-          for line in L.split("\n"):
-              k,n,i=line.split()
-              try:
-                  r=u.Request(f"https://api.meshy.ai/openapi/{T[k]}/{i}",headers={"Authorization":"Bearer "+os.environ["KEY"]})
-                  d=json.load(u.urlopen(r)); x=d.get("result") or {}
-                  url=x["rigged_character_glb_url"] if k=="rig" else x["animation_glb_url"] if k=="anim" else d["model_urls"]["glb"]
-                  u.urlretrieve(url,"raw.glb")
-                  if subprocess.run(["gltf-transform","optimize","raw.glb",f"models/{n}.glb","--compress","false","--simplify","false","--texture-compress","webp","--texture-size","1024"]).returncode: os.replace("raw.glb",f"models/{n}.glb")
-              except Exception as e: bad.append(f"{n}: {e}")
-          open("models/hatalar.txt","w").write("\n".join(bad) or "yok")
-          PY
-          python3 get.py
+          mkdir -p models
+          : > models/hatalar.txt
+          get() { curl -fsSL -o "models/$1.glb" "$2" || echo "$1 indirilemedi" >> models/hatalar.txt; }
+          get barracks 'https://assets.meshy.ai/artifacts/58/58d48eb02ec297b84f92065433254cebab46da13d37b0e5b22f0d7f43da3d0ac/01a2b22c-6a0f-75f3-8a03-31683914b372/Meshy_AI_Stylized_3D_game_building_Ottoman_20261213_texture.glb?Expires=1798416000&Signature=B2hqZKgR04gKfEVHT96xQ5VLp1T5BXA1YGYrHYHlYdAiTYWPeU-1VbcFaeS3SdRVZbx8fbJUJpTffHdAnWMf3ofD~SzC4G5cA2g8IN5d~H~NHbZPMBxfgVfAKbt1bWsJ97WaBqWzsM6oryjqzySPTBmtaA28iklRhADeL3lsV9A4y6EpkUPKK~rqWz3bFstLlTONjew4sGUgyXObN9g-T4G0BrVoCgqdT2SV80lrqYN6spFkxtTIxdcLMf2puX6Y43V3nUDlvhbpq0sKcLFbcyXzg6DQWTTgAK4xlAVtCgrIdSDdPbiBb5VSovd8gzGCwgjIFaz2RNEpiwXH1NLljw__&Key-Pair-Id=K1VGYTHIYLM9UM'
+          get farm 'https://assets.meshy.ai/artifacts/ea/ea4354b4eb38edfd95251d2a6f01025ae9b5b2a71f93444a11801971df899641/01a27024-c0e5-725c-b336-8effd2c6bde0/Meshy_AI_model_20261213_image-to-3d-texture.glb?Expires=1798416000&Signature=d7AsmzeToVteVrPXekmfDqH6u6zWtHkN7sV8LsQTneQH~nnmkVfxieP-wc5DOC3nEIk7tUsGdgFK79R8CC7t4bb4-rOu5ysd4nze9ixnTCuurNP1-TLjkbA-rO5YH-7yIx9YooP1cELQXMxPmba6kA3h459873BvNEZ9tFXvlh4KYZ8WptWdythVaJW5XzP3FTjWcuBQrZ0dm~tk2rHYGOI7qcIvvVoB679Sx3APD6UagZ~WLEeCsdso8OCV4EISlpiQpmH9alZW1yQrEoNqFyJw0tSWusrdMhA5bpbvuVejbnyUGqgw~9mgoUvJt1c7w7n9ToIh62n7T6jnAGQa6Q__&Key-Pair-Id=K1VGYTHIYLM9UM'
+          get soldier_run 'https://assets.meshy.ai/uploads/44ce582d-a15c-4a9c-86f0-6da06d98e4fd/tasks/01a272ea-b29d-73dd-a54e-a84667cd5096/animations/biped/01a2b22c-7e56-7390-8e6a-8e90ef2773d1/Meshy_AI_model_20261214_animated_mixamo_Running.glb?Expires=1798416000&Signature=D3WKWimfhk4Tfk0lpojzvHnswzydXi1hd6eBCTn4kPl1ziMoe~zqKUt69YCcOOfYIrUMSyg2FDhBQxq14~ud0puv1f09QAi8WEMKuC87UpCN9eNoQ7TPS4jyCt0iBE6m6Ghk6OQDf3kACPgPlKmqoEZUpEorpxVBiPj5UOxvMLYMckbNJSAjSepn4G3AtXrJJ726JvOCyCwqSfBY07lDJQSY~4Fr6cJzlWyrDFDBdvcrKFPj6QjBF-cvERL~ptr7~QfnfFmxjls3QJUl~IdLDjDL-XGR34QO3FwUvHdxmlJuC0kwJ6Nu6iMuU~0K7oM6XEpYRfWiqH345nFG1jcB6w__&Key-Pair-Id=K1VGYTHIYLM9UM'
+          get soldier_attack 'https://assets.meshy.ai/artifacts/d8/d800b3c46c29b506a3fcefce8e17971a5ad04046755f7c6f1c4854a7d6042598/01a2b22c-85e2-734f-92c2-9992a7383718/Meshy_AI_model_20261214_animated_mixamo_api_action_92.glb?Expires=1798416000&Signature=EAknbD-d2a-8etw2CrOfddfk~MqhIViQJE3HV6frr3KnawYd7qRyzZa1QA70Bb3ymR3teNwP7NZ6PAwUH9IwYFDdgBmjDibfEnmHjTt0JMn66GQKIcaBeXvrjLzOAEb1B51likf-BW6gTC5yOGSXsa~G8ipKdhPMx-E8q4L6OkZJ1-OrrwioWDJJ98Lcq2UjB~ImS32q~9iFBDlnoacryMbRGtlUHNczUlyVjXtIshwjSt5wtwL3csgYnFcR1K3Xr72zeCvK5UJz1zMLsNlg20o0YJ4syszUpfjXt0Ymv9kgTjmVOZ0E2mFDsI57JCgsqYRSpx1K-ILiwkrQzGIhUA__&Key-Pair-Id=K1VGYTHIYLM9UM'
+          get barbarian_run 'https://assets.meshy.ai/uploads/44ce582d-a15c-4a9c-86f0-6da06d98e4fd/tasks/01a272f4-fdf3-7739-bf40-fad26dbcb9c3/animations/biped/01a2b22c-95ec-71d6-9319-dd362f008cf6/Meshy_AI_model_20261214_animated_mixamo_Running.glb?Expires=1798416000&Signature=Pw66qQN1zd9jD8ZJ~XBRf6z-e7tcUi-DEjriW0qiiI1gMKMtmcRnapNPyS60TOsOAr9prUB82J5tfdaWygOb~rp7wa4P38KeNuohG4tOKzwI9PuF~qa3Ag7m6J4wH3S4lWeiul~RauHGhK0dnTf3Mw8xDE8KoyyBPjMyy2Vbczs2XVMI~Oyv~4IBeM39T0PN9CmPB7SCHzzjxc6rXAwUtySbWlTTZRy2HBpIGLIDC8XmFSN7DJCZPWydxENlBdLo13p-2A2JGUTrrd~8r7NUyRWPsTCVBLz93FCF56gzMmdyT693bc7m7fcCULe1uTTyjRWo089gKLUWC1Nrk0r1ZQ__&Key-Pair-Id=K1VGYTHIYLM9UM'
           git config user.name meshy-fetch
           git config user.email actions@users.noreply.github.com
           git add models
-          git commit -m "Tum modeller"
+          git commit -m "Modeller parti 1"
           git push
