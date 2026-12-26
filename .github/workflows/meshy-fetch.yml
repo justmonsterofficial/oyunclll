@@ -10,12 +10,71 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Modeli indir ve depoya ekle
+      - run: npm i -g @gltf-transform/cli@4.1.1
+      - name: Modelleri indir
+        env:
+          KEY: ${{ secrets.MESHY_API_KEY }}
         run: |
-          mkdir -p models
-          curl -fL -o models/ottoman_castle.glb 'https://assets.meshy.ai/artifacts/b1/b187621a8f0c63d327d25dd93f59389e1bd9c98d0276afabf9c1c0e8566cc5ca/01a2701f-797e-765c-9e96-a70aa75b5eb8/Meshy_AI_Stylized_3D_game_building_Ottoman_20261213_texture.glb?Expires=1798416000&Signature=qVI1J45Khz2whquI3rvG7dblQDURigHNVNIIaayhWU5m8guaJ5QmasXSzqUKLLoOhfB0Mo1SXqM6jWIgSntctIWuJPDHNuqfX8EX8Tnb2RJ934hiXH5uPqR5XlUmoUpW-igPe81fK84y~pJp4T6gJ0Z6CKpqh9tSLvZWXScj7j3afK~ivAai6IP51r0BfdJ~ZrdKHe6dA6lVExG-6UgM2z97RQBK1m5xzXlr-oDDoE-zN9Y2mqD~BcB0EfKcSufIF2aabinN22sRDLrZHXIN4jDbP-6qI-Hopd3WMPXB5AlyytnSP3igMlFUf7rPIZyHeagrdehlQ0wPjmj05fU4LQ__&Key-Pair-Id=K1VGYTHIYLM9UM'
+          cat > get.py <<'PY'
+          import json,os,subprocess,urllib.request as u
+          T={"text":"v2/text-to-3d","img":"v1/image-to-3d","rig":"v1/rigging","anim":"v1/animations"}
+          L="""text cavalry 01a26c40-fcdc-73b8-a989-2a25e86c1a34
+          img cannon 01a27014-4806-77a7-8113-c0cde946d6e3
+          img trebuchet 01a27014-5e31-738c-81c8-0657cdd6cb11
+          img ram 01a27014-71a9-7757-a65b-a486db1e7476
+          text barracks 01a26eab-f7a8-7415-b600-e9e1297987c8
+          img archery 01a27014-86b8-7316-9b75-b949515b35d1
+          img farm 01a27014-9be5-7544-858c-a57b1d720795
+          img market 01a2701a-8c56-778f-bdce-01ede9d2dcde
+          img hospital 01a2701a-a3d8-762f-9a01-ea235314ff08
+          img castle_china 01a27012-5ee0-7378-9425-98b9a3fd71e5
+          img castle_japan 01a27012-747a-7389-b28b-f6ecb6c94295
+          img wood 01a27019-fe89-70e9-ace1-46f98411134b
+          img stone 01a27019-f036-75df-a6ec-3d5576a26207
+          img gold 01a2701a-1115-737c-b9bc-695a7b6b3b62
+          img iron 01a2701a-77aa-77c5-889d-c1234541fe49
+          rig cmd_ottoman 01a272ea-a9ae-748d-8535-f35cfc2c12ef
+          rig inf_ottoman 01a272ea-b29d-73dd-a54e-a84667cd5096
+          rig cmd_mongol 01a272f3-ebd9-7159-932e-f98467ea660e
+          rig cmd_roman 01a272f3-f597-7036-b02a-bafb30b548ba
+          rig cmd_china 01a27690-87fd-7749-acb8-1df7e3131f22
+          rig cmd_japan 01a272f4-09eb-7224-8fc3-b5538c505711
+          rig cmd_viking 01a272f4-1f22-7237-bc98-8ac31b7b774d
+          rig cmd_persia 01a272f4-2a21-715f-9bf1-c4af97cc894b
+          rig cmd_egypt 01a272f4-33c1-7372-9e66-5f287ef1f15c
+          rig cmd_byzantium 01a272f4-4039-73ba-9ddc-e29b6c00a466
+          rig cmd_korea 01a272f4-49f8-74bb-821c-417730b2787f
+          rig cmd_rus 01a272f4-545e-7181-9408-86262d1d793f
+          rig inf_china 01a272f4-5fea-775a-9105-9cc6befa3e62
+          rig inf_archer 01a272f4-69f5-7386-bf33-a28549047a55
+          rig inf_spear 01a272f4-74e1-7074-a91e-2214f98fe724
+          rig inf_sword 01a272f4-87d8-7326-b900-d73f9c6bdcd6
+          rig inf_shield 01a272f4-e13a-7566-a2ab-2a0eb04aa6b9
+          rig barbarian 01a272f4-fdf3-7739-bf40-fad26dbcb9c3
+          rig golem 01a272f5-0787-7625-834a-ae69a1022247
+          anim walkback 01a272f5-6afb-7082-8536-f63e3425e34b
+          anim slash 01a272f5-71d0-7782-8fae-93a872d6bdb6
+          anim combo2 01a272f5-7815-7743-b45e-2f64b733e380
+          anim combo3 01a274d6-5182-718b-af12-2ad281addabc
+          anim archery 01a2768f-9afa-7752-be92-645ee3a7f53a
+          anim death 01a2768f-a0eb-7641-ae7c-4f30cc4f4379
+          anim misc 01a2768f-a6fd-7747-8468-5d556d6384b5
+          anim idle_attack 01a272eb-3063-7523-beae-cb094dd5dc4b"""
+          os.makedirs("models",exist_ok=True); bad=[]
+          for line in L.split("\n"):
+              k,n,i=line.split()
+              try:
+                  r=u.Request(f"https://api.meshy.ai/openapi/{T[k]}/{i}",headers={"Authorization":"Bearer "+os.environ["KEY"]})
+                  d=json.load(u.urlopen(r)); x=d.get("result") or {}
+                  url=x["rigged_character_glb_url"] if k=="rig" else x["animation_glb_url"] if k=="anim" else d["model_urls"]["glb"]
+                  u.urlretrieve(url,"raw.glb")
+                  if subprocess.run(["gltf-transform","optimize","raw.glb",f"models/{n}.glb","--compress","false","--simplify","false","--texture-compress","webp","--texture-size","1024"]).returncode: os.replace("raw.glb",f"models/{n}.glb")
+              except Exception as e: bad.append(f"{n}: {e}")
+          open("models/hatalar.txt","w").write("\n".join(bad) or "yok")
+          PY
+          python3 get.py
           git config user.name meshy-fetch
           git config user.email actions@users.noreply.github.com
           git add models
-          git commit -m "Meshy model eklendi"
+          git commit -m "Tum modeller"
           git push
