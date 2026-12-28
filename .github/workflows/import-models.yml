@@ -1,0 +1,39 @@
+name: Import Models
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout destination
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          repository: justmonsterofficial/Oyun
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
+          path: source
+          sparse-checkout: Assets/Modeller_Rigli
+          lfs: true
+
+      - name: Transfer folder
+        run: |
+          mkdir -p Assets/Modeller_Rigli
+          cp -a source/Assets/Modeller_Rigli/. Assets/Modeller_Rigli/
+          git lfs install
+          for ext in fbx obj blend glb gltf png jpg zip bin asset prefab mat tga psd stl dae mtl; do
+            git lfs track "*.$ext"
+          done
+          git add .gitattributes Assets/Modeller_Rigli
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Import Modeller_Rigli"
+          git push origin HEAD:main
